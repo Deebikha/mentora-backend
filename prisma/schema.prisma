@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  name     String
+  email    String    @unique
+  password String
+  role     String
+  students Student[]
+  lessons  Lesson[]
+}
+
+model Student {
+  id       Int       @id @default(autoincrement())
+  name     String
+  age      Int
+  parentId Int
+  parent   User      @relation(fields: [parentId], references: [id])
+  bookings Booking[]
+}
+
+model Lesson {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  mentorId    Int
+  mentor      User      @relation(fields: [mentorId], references: [id])
+  sessions    Session[]
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  lessonId  Int
+  student   Student @relation(fields: [studentId], references: [id])
+  lesson    Lesson  @relation(fields: [lessonId], references: [id])
+}
+
+model Session {
+  id       Int      @id @default(autoincrement())
+  lessonId Int
+  topic    String
+  notes    String
+  summary  String?
+  date     DateTime
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+}
